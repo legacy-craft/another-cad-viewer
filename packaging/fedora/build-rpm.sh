@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-VERSION="1.0.0"
+VERSION="1.0"
 RPM_TOP="$REPO_ROOT/build/rpmbuild"
 
 if ! command -v rpmbuild >/dev/null 2>&1; then

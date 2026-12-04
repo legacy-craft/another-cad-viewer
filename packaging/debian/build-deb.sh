@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-VERSION="1.0.0"
+VERSION="1.0"
 ARCH="all"
 PKG_NAME="another-cad-viewer_${VERSION}_${ARCH}"
 STAGE_DIR="$REPO_ROOT/build/deb/$PKG_NAME"

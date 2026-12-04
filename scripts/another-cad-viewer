@@ -2,7 +2,7 @@
 # System launcher for Another CAD Viewer
 set -e
 
-VERSION="1.0.0"
+VERSION="1.0"
 PORT="${ANOTHER_CAD_VIEWER_PORT:-4173}"
 
 case "${1:-}" in

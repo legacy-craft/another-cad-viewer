@@ -1,5 +1,5 @@
 Name:           another-cad-viewer
-Version:        1.0.0
+Version:        1.0
 Release:        1%{?dist}
 Summary:        Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF, and 3MF
 

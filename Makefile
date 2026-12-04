@@ -1,6 +1,6 @@
 PREFIX ?= /usr
 DESTDIR ?=
-VERSION := 1.0.0
+VERSION := 1.0
 
 BUILD_SRC := $(if $(wildcard dist/index.html),dist,viewer)
 

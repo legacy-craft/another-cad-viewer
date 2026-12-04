@@ -1,6 +1,6 @@
 pkgbase = another-cad-viewer
 	pkgdesc = Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF/GLB, and 3MF models
-	pkgver = 1.0.0
+	pkgver = 1.0
 	pkgrel = 1
 	url = https://github.com/legacy-craft/another-cad-viewer
 	arch = any
@@ -13,7 +13,7 @@ pkgbase = another-cad-viewer
 	optdepends = google-chrome: Launch in dedicated frameless app window
 	optdepends = chromium: Launch in dedicated frameless app window
 	optdepends = firefox: Launch in browser tab
-	source = another-cad-viewer-1.0.0.tar.gz::https://github.com/legacy-craft/another-cad-viewer/archive/refs/tags/v1.0.0.tar.gz
+	source = another-cad-viewer-1.0.tar.gz::https://github.com/legacy-craft/another-cad-viewer/archive/refs/tags/v1.0.tar.gz
 	sha256sums = SKIP
 
 pkgname = another-cad-viewer

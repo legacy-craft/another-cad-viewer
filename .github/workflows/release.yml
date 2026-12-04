@@ -116,7 +116,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
             archlinux:latest \
-            bash -c "pacman -Syu --noconfirm base-devel make && mkdir -p /work/build && useradd -m builder && chown -R builder:builder /work && su builder -c 'cd /work/packaging/arch && PKGDEST=/work/build makepkg -f --noconfirm --nodeps'"
+            bash -c "pacman -Syu --noconfirm base-devel make && rm -rf /tmp/work && cp -a /work /tmp/work && mkdir -p /work/build && useradd -m builder && chown -R builder:builder /tmp/work /work/build && su builder -c 'cd /tmp/work/packaging/arch && PKGDEST=/work/build makepkg -f --noconfirm --nodeps'"
 
       - name: Upload Arch artifact
         uses: actions/upload-artifact@v4

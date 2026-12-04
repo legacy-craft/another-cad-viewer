@@ -1,7 +1,7 @@
 # Maintainer: Diego <diego.brt.gnt@gmail.com>
 # AUR template: run `updpkgsums && makepkg --printsrcinfo > .SRCINFO` after creating a GitHub release tag.
 pkgname=another-cad-viewer
-pkgver=1.0.0
+pkgver=1.0
 pkgrel=1
 pkgdesc="Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF/GLB, and 3MF models"
 arch=('any')

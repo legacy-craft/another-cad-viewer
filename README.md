@@ -44,7 +44,7 @@ The repository includes [`.github/workflows/release.yml`](.github/workflows/rele
 
 1. Type-check (`npm run lint`) and build the offline web bundle on every push and pull request
 2. Package `.deb` (Ubuntu/Debian), `.rpm` (Fedora container), and `.pkg.tar.zst` (Arch Linux container) artifacts
-3. Publish all three Linux packages automatically to **GitHub Releases** whenever a version tag is pushed (e.g., `git tag v1.0.0 && git push origin v1.0.0`)
+3. Publish all three Linux packages automatically to **GitHub Releases** whenever a version tag is pushed (e.g., `git tag v1.0 && git push origin v1.0`)
 
 ## Quick Install on Linux (System-Wide)
 
@@ -54,7 +54,7 @@ All runtime assets are prebuilt in `viewer/` — **Node.js / `npm` is not requir
 
 ```bash
 make deb
-sudo apt install ./build/another-cad-viewer_1.0.0_all.deb
+sudo apt install ./build/another-cad-viewer_1.0_all.deb
 ```
 
 ### Arch Linux (`.pkg.tar.zst`)
@@ -69,7 +69,7 @@ makepkg -si
 ```bash
 sudo dnf install rpm-build
 make rpm
-sudo dnf install ./build/another-cad-viewer-1.0.0-1*.noarch.rpm
+sudo dnf install ./build/another-cad-viewer-1.0-1*.noarch.rpm
 ```
 
 ### Direct Makefile Install (Any Distro)
@@ -89,7 +89,7 @@ System paths installed:
 
 AUR packaging templates are located in [`packaging/arch/aur/`](packaging/arch/aur/):
 
-1. Push your repository to `https://github.com/legacy-craft/another-cad-viewer` and create a GitHub release tag (e.g., `v1.0.0`).
+1. Push your repository to `https://github.com/legacy-craft/another-cad-viewer` and create a GitHub release tag (e.g., `v1.0`).
 2. On an Arch Linux machine, inside your AUR package directory:
    ```bash
    updpkgsums
