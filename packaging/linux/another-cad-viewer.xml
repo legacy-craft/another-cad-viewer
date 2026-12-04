@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="model/step">
+    <comment>STEP 3D CAD Model</comment>
+    <sub-class-of type="text/plain"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="ISO-10303-21;"/>
+    </magic>
+    <glob pattern="*.step"/>
+    <glob pattern="*.stp"/>
+    <alias type="application/step"/>
+    <alias type="application/stp"/>
+  </mime-type>
+
+  <mime-type type="model/iges">
+    <comment>IGES 3D CAD Model</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.iges"/>
+    <glob pattern="*.igs"/>
+    <alias type="application/iges"/>
+  </mime-type>
+
+  <mime-type type="application/x-brep">
+    <comment>OpenCascade B-Rep 3D Model</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.brep"/>
+  </mime-type>
+
+  <mime-type type="model/obj">
+    <comment>Wavefront OBJ 3D Model</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.obj"/>
+  </mime-type>
+
+  <mime-type type="model/3mf">
+    <comment>3D Manufacturing Format Model</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.3mf"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    font-family: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --cad-canvas: #2E3440;
+    --cad-canvas-92: rgba(46, 52, 64, 0.92);
+    --cad-panel: #3B4252;
+    --cad-panel-95: rgba(59, 66, 82, 0.95);
+    --cad-inset: #2E3440;
+    --cad-inset-85: rgba(46, 52, 64, 0.85);
+    --cad-hover: #434C5E;
+    --cad-border: #4C566A;
+    --cad-border-soft: rgba(76, 86, 106, 0.72);
+    --cad-text-primary: #ECEFF4;
+    --cad-text-body: #D8DEE9;
+    --cad-text-muted: #A3B1C6;
+    --cad-accent: #88C0D0;
+    --cad-accent-hover: #8FBCBB;
+    --cad-accent-fg: #242933;
+    --cad-accent-soft: rgba(136, 192, 208, 0.18);
+    --cad-measure-a: #EBCB8B;
+    --cad-measure-a-fg: #242933;
+    --cad-measure-b: #88C0D0;
+    --cad-danger: #BF616A;
+    --cad-scroll-thumb: rgba(76, 86, 106, 0.55);
+    --cad-scroll-hover: rgba(136, 192, 208, 0.55);
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom slim themed scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cad-scroll-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cad-scroll-hover);
+}
+
+/* Precision range slider */
+input[type='range'].cad-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cad-border-soft);
+  outline: none;
+}
+
+input[type='range'].cad-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cad-accent);
+  border: 2px solid var(--cad-panel);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease;
+}
+
+input[type='range'].cad-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}

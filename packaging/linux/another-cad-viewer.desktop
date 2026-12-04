@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Another CAD Viewer
+GenericName=3D CAD Viewer
+Comment=Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF, and 3MF models
+TryExec=/usr/bin/another-cad-viewer
+Exec=/usr/bin/another-cad-viewer %f
+Icon=another-cad-viewer
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;Viewer;
+MimeType=model/step;application/step;application/stp;model/iges;application/iges;application/x-brep;model/stl;application/sla;application/vnd.ms-pki.stl;model/obj;model/gltf+json;model/gltf-binary;model/3mf;
+Keywords=CAD;STEP;STP;IGES;STL;OBJ;GLTF;3MF;3D;

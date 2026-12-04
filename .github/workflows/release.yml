@@ -1,0 +1,146 @@
+name: Build & Package Linux Releases
+
+on:
+  push:
+    branches: [main, master]
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Web Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Prepare clean viewer bundle
+        run: |
+          rm -rf dist/assets/aistudio viewer
+          mkdir -p viewer
+          cp -r dist/* viewer/
+
+      - name: Upload viewer bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: viewer-bundle
+          path: viewer/
+          if-no-files-found: error
+
+  package-deb:
+    name: Package Debian (.deb)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download viewer bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: viewer-bundle
+          path: viewer
+
+      - name: Build .deb package
+        run: make deb
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: another-cad-viewer-deb
+          path: build/*.deb
+          if-no-files-found: error
+
+  package-rpm:
+    name: Package Fedora (.rpm)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download viewer bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: viewer-bundle
+          path: viewer
+
+      - name: Build .rpm package in Fedora container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            fedora:latest \
+            bash -c "dnf install -y rpm-build make tar gzip findutils && make rpm"
+
+      - name: Upload .rpm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: another-cad-viewer-rpm
+          path: build/*.rpm
+          if-no-files-found: error
+
+  package-arch:
+    name: Package Arch Linux (.pkg.tar.zst)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download viewer bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: viewer-bundle
+          path: viewer
+
+      - name: Build Arch package in Arch Linux container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            archlinux:latest \
+            bash -c "pacman -Syu --noconfirm base-devel make && mkdir -p /work/build && useradd -m builder && chown -R builder:builder /work && su builder -c 'cd /work/packaging/arch && PKGDEST=/work/build makepkg -f --noconfirm --nodeps'"
+
+      - name: Upload Arch artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: another-cad-viewer-arch
+          path: build/*.pkg.tar.*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [package-deb, package-rpm, package-arch]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

@@ -1,0 +1,128 @@
+#!/bin/bash
+# System launcher for Another CAD Viewer
+set -e
+
+VERSION="1.0.0"
+PORT="${ANOTHER_CAD_VIEWER_PORT:-4173}"
+
+case "${1:-}" in
+  -h|--help)
+    echo "Usage: another-cad-viewer [CAD_FILE]"
+    echo "Supported formats: .step, .stp, .iges, .igs, .brep, .stl, .obj, .gltf, .glb, .3mf"
+    exit 0
+    ;;
+  -v|--version)
+    echo "another-cad-viewer $VERSION"
+    exit 0
+    ;;
+esac
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+REPO_DIR="$(dirname "$SCRIPT_DIR")"
+
+if [ -n "${ANOTHER_CAD_VIEWER_DIR:-}" ] && [ -f "$ANOTHER_CAD_VIEWER_DIR/index.html" ]; then
+    SERVE_DIR="$ANOTHER_CAD_VIEWER_DIR"
+elif [ -f "$REPO_DIR/dist/index.html" ]; then
+    SERVE_DIR="$REPO_DIR/dist"
+elif [ -f "$REPO_DIR/viewer/index.html" ]; then
+    SERVE_DIR="$REPO_DIR/viewer"
+elif [ -f "/usr/share/another-cad-viewer/index.html" ]; then
+    SERVE_DIR="/usr/share/another-cad-viewer"
+else
+    echo "another-cad-viewer: web assets not found in /usr/share/another-cad-viewer, $REPO_DIR/viewer, or $REPO_DIR/dist." >&2
+    exit 1
+fi
+
+USER_OPEN_DIR="${XDG_RUNTIME_DIR:-/tmp}/another-cad-viewer-$(id -u)/open"
+mkdir -p "$USER_OPEN_DIR"
+
+is_server_up() {
+    python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$PORT/', timeout=0.5)" >/dev/null 2>&1
+}
+
+if ! is_server_up; then
+    nohup python3 - "$PORT" "$SERVE_DIR" "$USER_OPEN_DIR" <<'PYEOF' </dev/null >/dev/null 2>&1 &
+import functools
+import http.server
+import os
+import posixpath
+import sys
+import urllib.parse
+
+port = int(sys.argv[1])
+serve_dir = os.path.abspath(sys.argv[2])
+open_dir = os.path.abspath(sys.argv[3])
+
+class CadHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        '.wasm': 'application/wasm',
+        '.js': 'application/javascript; charset=utf-8',
+        '.mjs': 'application/javascript; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.svg': 'image/svg+xml',
+        '.stp': 'model/step',
+        '.step': 'model/step',
+    }
+
+    def translate_path(self, path):
+        clean_path = urllib.parse.unquote(path.split('?', 1)[0].split('#', 1)[0])
+        if clean_path.startswith('/__open__/'):
+            rel = posixpath.normpath(clean_path[len('/__open__/'):]).lstrip('/')
+            if rel and not rel.startswith('..'):
+                return os.path.join(open_dir, rel)
+        return super().translate_path(path)
+
+    def end_headers(self):
+        if self.path.startswith('/assets/') or self.path.startswith('/occt/') or self.path.startswith('/draco/'):
+            self.send_header('Cache-Control', 'public, max-age=86400')
+        else:
+            self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
+    def log_message(self, format, *args):
+        pass
+
+handler = functools.partial(CadHandler, directory=serve_dir)
+http.server.ThreadingHTTPServer(('127.0.0.1', port), handler).serve_forever()
+PYEOF
+
+    for _ in $(seq 1 30); do
+        if is_server_up; then
+            break
+        fi
+        sleep 0.08
+    done
+fi
+
+TARGET_URL="http://127.0.0.1:$PORT/"
+
+if [ -n "${1:-}" ]; then
+    FILE_ARG="$1"
+    if [[ "$FILE_ARG" == file://* ]]; then
+        FILE_ARG="$(python3 -c 'import urllib.parse, sys; print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))' "$FILE_ARG")"
+    fi
+    if [ -f "$FILE_ARG" ]; then
+        FILE_NAME="$(basename "$FILE_ARG")"
+        DEST_FILE="$USER_OPEN_DIR/$FILE_NAME"
+        if [ "$(readlink -f "$FILE_ARG")" != "$(readlink -f "$DEST_FILE" 2>/dev/null || true)" ]; then
+            cp -f "$FILE_ARG" "$DEST_FILE"
+        fi
+        ENCODED_NAME="$(python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))' "$FILE_NAME")"
+        TARGET_URL="http://127.0.0.1:$PORT/?file=/__open__/$ENCODED_NAME"
+    fi
+fi
+
+for browser in google-chrome-stable google-chrome chromium chromium-browser brave-browser vivaldi-stable microsoft-edge; do
+    if command -v "$browser" >/dev/null 2>&1; then
+        nohup "$browser" --app="$TARGET_URL" </dev/null >/dev/null 2>&1 &
+        exit 0
+    fi
+done
+
+if command -v firefox >/dev/null 2>&1; then
+    nohup firefox "$TARGET_URL" </dev/null >/dev/null 2>&1 &
+else
+    nohup xdg-open "$TARGET_URL" </dev/null >/dev/null 2>&1 &
+fi

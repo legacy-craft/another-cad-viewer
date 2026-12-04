@@ -1,0 +1,21 @@
+# Maintainer: Diego <diego.brt.gnt@gmail.com>
+pkgname=another-cad-viewer
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF/GLB, and 3MF models"
+arch=('any')
+url="https://github.com/legacy-craft/another-cad-viewer"
+license=('GPL-3.0-or-later')
+depends=('python' 'shared-mime-info' 'hicolor-icon-theme')
+optdepends=(
+  'google-chrome: Launch in dedicated frameless app window'
+  'chromium: Launch in dedicated frameless app window'
+  'firefox: Launch in browser tab'
+)
+
+package() {
+  local repo_root
+  repo_root="$(cd "$startdir/../.." && pwd)"
+  make -C "$repo_root" DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 "$repo_root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

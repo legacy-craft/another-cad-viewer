@@ -1,0 +1,33 @@
+# Maintainer: Diego <diego.brt.gnt@gmail.com>
+# AUR template: run `updpkgsums && makepkg --printsrcinfo > .SRCINFO` after creating a GitHub release tag.
+pkgname=another-cad-viewer
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF/GLB, and 3MF models"
+arch=('any')
+url="https://github.com/legacy-craft/another-cad-viewer"
+license=('GPL-3.0-or-later')
+depends=('python' 'shared-mime-info' 'hicolor-icon-theme')
+makedepends=('nodejs' 'npm')
+optdepends=(
+  'google-chrome: Launch in dedicated frameless app window'
+  'chromium: Launch in dedicated frameless app window'
+  'firefox: Launch in browser tab'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  npm install
+  npm run build
+  rm -rf dist/assets/aistudio viewer
+  mkdir -p viewer
+  cp -r dist/* viewer/
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-${pkgver}"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

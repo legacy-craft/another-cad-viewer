@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+*.deb
+*.rpm
+*.pkg.tar.*
+packaging/arch/pkg/
+packaging/arch/src/
+.DS_Store
+*.log
+.env*
+!.env.example
