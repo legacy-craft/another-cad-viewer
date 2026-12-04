@@ -1,4 +1,4 @@
-# Maintainer: Diego <diego.brt.gnt@gmail.com>
+# Maintainer: legacy-craft
 # AUR template: run `updpkgsums && makepkg --printsrcinfo > .SRCINFO` after creating a GitHub release tag.
 pkgname=another-cad-viewer
 pkgver=1.0

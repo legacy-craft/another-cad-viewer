@@ -31,7 +31,7 @@ Architecture: $ARCH
 Installed-Size: $INSTALLED_KB
 Depends: python3, shared-mime-info, hicolor-icon-theme
 Recommends: google-chrome-stable | chromium | chromium-browser | firefox
-Maintainer: Another CAD Viewer Maintainers <diego.brt.gnt@gmail.com>
+Maintainer: legacy-craft <legacy-craft@users.noreply.github.com>
 Description: Offline 3D CAD viewer for STEP, IGES, BREP, STL, OBJ, GLTF, and 3MF
  Browser-based offline CAD viewer powered by Three.js and OpenCascade WebAssembly
  (occt-import-js) with assembly tree, section cuts, exploded views,
