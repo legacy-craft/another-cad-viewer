@@ -3,7 +3,7 @@
 set -e
 
 VERSION="1.0"
-PORT="${ANOTHER_CAD_VIEWER_PORT:-4173}"
+DEFAULT_PORT="${ANOTHER_CAD_VIEWER_PORT:-4178}"
 
 case "${1:-}" in
   -h|--help)
@@ -34,15 +34,33 @@ else
     exit 1
 fi
 
-USER_OPEN_DIR="${XDG_RUNTIME_DIR:-/tmp}/another-cad-viewer-$(id -u)/open"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}/another-cad-viewer-$(id -u)"
+USER_OPEN_DIR="$RUNTIME_DIR/open"
+PORT_FILE="$RUNTIME_DIR/server.port"
 mkdir -p "$USER_OPEN_DIR"
 
-is_server_up() {
-    python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:$PORT/', timeout=0.5)" >/dev/null 2>&1
+check_health() {
+    local p="$1"
+    [ -n "$p" ] || return 1
+    python3 -c '
+import sys, urllib.request
+port = sys.argv[1]
+with urllib.request.urlopen(f"http://127.0.0.1:{port}/__health__", timeout=0.5) as r:
+    sys.exit(0 if r.status == 200 and b"another-cad-viewer" in r.read() else 1)
+' "$p" >/dev/null 2>&1
 }
 
-if ! is_server_up; then
-    nohup python3 - "$PORT" "$SERVE_DIR" "$USER_OPEN_DIR" <<'PYEOF' </dev/null >/dev/null 2>&1 &
+PORT=""
+if [ -f "$PORT_FILE" ]; then
+    SAVED_PORT="$(tr -dc '0-9' < "$PORT_FILE" || true)"
+    if check_health "$SAVED_PORT"; then
+        PORT="$SAVED_PORT"
+    fi
+fi
+
+if [ -z "$PORT" ]; then
+    rm -f "$PORT_FILE"
+    nohup python3 -c '
 import functools
 import http.server
 import os
@@ -50,50 +68,82 @@ import posixpath
 import sys
 import urllib.parse
 
-port = int(sys.argv[1])
+preferred_port = int(sys.argv[1])
 serve_dir = os.path.abspath(sys.argv[2])
 open_dir = os.path.abspath(sys.argv[3])
+port_file = sys.argv[4]
 
 class CadHandler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
-        '.wasm': 'application/wasm',
-        '.js': 'application/javascript; charset=utf-8',
-        '.mjs': 'application/javascript; charset=utf-8',
-        '.css': 'text/css; charset=utf-8',
-        '.svg': 'image/svg+xml',
-        '.stp': 'model/step',
-        '.step': 'model/step',
+        ".wasm": "application/wasm",
+        ".js": "application/javascript; charset=utf-8",
+        ".mjs": "application/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".stp": "model/step",
+        ".step": "model/step",
     }
 
+    def do_GET(self):
+        clean_path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if clean_path == "/__health__":
+            if os.path.isfile(os.path.join(serve_dir, "index.html")):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b"another-cad-viewer")
+            else:
+                self.send_error(404, "Web assets missing")
+            return
+        super().do_GET()
+
     def translate_path(self, path):
-        clean_path = urllib.parse.unquote(path.split('?', 1)[0].split('#', 1)[0])
-        if clean_path.startswith('/__open__/'):
-            rel = posixpath.normpath(clean_path[len('/__open__/'):]).lstrip('/')
-            if rel and not rel.startswith('..'):
+        clean_path = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
+        if clean_path.startswith("/__open__/"):
+            rel = posixpath.normpath(clean_path[len("/__open__/"):]).lstrip("/")
+            if rel and not rel.startswith(".."):
                 return os.path.join(open_dir, rel)
         return super().translate_path(path)
 
     def end_headers(self):
-        if self.path.startswith('/assets/') or self.path.startswith('/occt/') or self.path.startswith('/draco/'):
-            self.send_header('Cache-Control', 'public, max-age=86400')
+        if self.path.startswith("/assets/") or self.path.startswith("/occt/") or self.path.startswith("/draco/"):
+            self.send_header("Cache-Control", "public, max-age=86400")
         else:
-            self.send_header('Cache-Control', 'no-cache')
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def log_message(self, format, *args):
         pass
 
 handler = functools.partial(CadHandler, directory=serve_dir)
-http.server.ThreadingHTTPServer(('127.0.0.1', port), handler).serve_forever()
-PYEOF
+try:
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", preferred_port), handler)
+except OSError:
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 
-    for _ in $(seq 1 30); do
-        if is_server_up; then
-            break
+actual_port = httpd.server_address[1]
+with open(port_file, "w", encoding="utf-8") as f:
+    f.write(str(actual_port))
+
+httpd.serve_forever()
+' "$DEFAULT_PORT" "$SERVE_DIR" "$USER_OPEN_DIR" "$PORT_FILE" </dev/null >/dev/null 2>&1 &
+
+    for _ in $(seq 1 40); do
+        if [ -f "$PORT_FILE" ]; then
+            CANDIDATE_PORT="$(tr -dc '0-9' < "$PORT_FILE" || true)"
+            if check_health "$CANDIDATE_PORT"; then
+                PORT="$CANDIDATE_PORT"
+                break
+            fi
         fi
         sleep 0.08
     done
+fi
+
+if [ -z "$PORT" ]; then
+    echo "another-cad-viewer: failed to start local server." >&2
+    exit 1
 fi
 
 TARGET_URL="http://127.0.0.1:$PORT/"
